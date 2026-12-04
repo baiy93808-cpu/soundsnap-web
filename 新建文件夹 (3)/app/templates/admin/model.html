@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}模型信息 · 听声{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>模型信息</h1>
+  <p>当前线上模型为随机森林（300 棵树），特征与实验步骤3 完全一致：44 维。</p>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="stat"><div class="k">五折准确率</div><div class="v brand">{{ (info.cv_accuracy * 100) | round(2) }}%</div></div>
+  <div class="stat"><div class="k">五折 Macro-F1</div><div class="v">{{ (info.cv_f1 * 100) | round(2) }}%</div></div>
+  <div class="stat"><div class="k">训练样本</div><div class="v">{{ info.n_samples }}</div></div>
+  <div class="stat"><div class="k">类别数</div><div class="v">{{ info.classes | length }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>六个类别与训练样本数</h2>
+    <table>
+      <thead><tr><th>英文标签</th><th>中文名称</th><th>训练样本</th><th>提醒等级</th></tr></thead>
+      <tbody>
+      {% for key, count in info.class_counts.items() %}
+        <tr>
+          <td>{{ key }}</td>
+          <td>{{ labels[key].cn if key in labels else key }}</td>
+          <td>{{ count }}</td>
+          <td>{{ labels[key].level if key in labels else '—' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>特征重要性（前 10）</h2>
+    {% for name, value in info.importance %}
+      <div class="candidate">
+        <span class="name">{{ name }}</span>
+        <span class="bar"><i style="width:{{ (value / info.importance[0][1] * 100) | round(1) }}%"></i></span>
+        <span class="val">{{ value }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

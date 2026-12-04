@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}声音识别 · 听声{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>你好，{{ g.user['display_name'] }}</h1>
+  <p>上传一段录音，系统会告诉你这是哪种声音，并给出对应的处理建议。</p>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="stat"><div class="k">累计识别</div><div class="v brand">{{ total }}</div></div>
+  <div class="stat"><div class="k">紧急提醒</div><div class="v">{{ urgent }}</div></div>
+  <div class="stat"><div class="k">可识别类别</div><div class="v">6</div></div>
+  <div class="stat"><div class="k">模型准确率</div><div class="v">82.9%</div></div>
+</div>
+
+<div class="grid grid-2" id="recognizer">
+  <div class="card">
+    <h2>识别一段声音</h2>
+    <div class="dropzone" id="dropzone">
+      <strong>点击选择音频，或把文件拖到这里</strong>
+      <span>支持 wav / mp3 / flac / ogg / m4a，建议 3~10 秒、大小 16MB 以内</span>
+    </div>
+    <input type="file" id="audio-input" accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*" hidden>
+    <div class="file-name" id="file-name"></div>
+
+    {% if samples %}
+      <div class="samples">
+        {% for s in samples %}
+          <button class="chip" type="button" data-sample="{{ s }}">{{ s.replace('.wav','') }}</button>
+        {% endfor %}
+      </div>
+      <div class="file-name">没有音频？直接点上面的示例文件试听识别效果。</div>
+    {% endif %}
+
+    <div class="flash" id="status" style="display:none;margin-top:16px"></div>
+
+    <button class="btn btn-primary" id="btn-recognize" type="button" style="width:100%;margin-top:18px">
+      开始识别
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>识别结果</h2>
+    <div class="result" id="result">
+      <div class="result-main">
+        <div class="result-icon">声音</div>
+        <div>
+          <div class="result-label" id="res-label">—</div>
+          <div class="result-sub" id="res-en">—</div>
+        </div>
+        <div class="confidence">
+          <b id="res-conf">—</b>
+          <div class="result-sub">置信度</div>
+        </div>
+      </div>
+      <div style="margin-top:14px"><span class="badge brand" id="res-level">—</span></div>
+      <div class="advice" id="res-advice">—</div>
+      <div class="candidates">
+        <div class="result-sub" style="margin-bottom:10px">可能的声音（前三）</div>
+        <div id="res-candidates"></div>
+      </div>
+    </div>
+    <div class="empty" id="result-empty">识别结果会显示在这里</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>最近识别</h2>
+  {% if records %}
+    {% for r in records %}
+      <div class="record">
+        <span class="tag">{{ r.label_cn }}</span>
+        <span class="badge {{ 'danger' if r.urgent else 'brand' }}">{{ r.level }}</span>
+        <span class="meta">{{ (r.confidence * 100) | round(1) }}%</span>
+        <span class="meta">{{ r.created_at }}</span>
+        <span class="spacer"></span>
+        {% if r.feedback == 1 %}<span class="badge brand">已确认正确</span>
+        {% elif r.feedback == 0 %}<span class="badge warn">已反馈有误</span>{% endif %}
+      </div>
+    {% endfor %}
+    <div style="margin-top:16px"><a href="{{ url_for('user.history') }}">查看全部记录 →</a></div>
+  {% else %}
+    <div class="empty">还没有识别记录，先上传一段音频试试</div>
+  {% endif %}
+</div>
+{% endblock %}

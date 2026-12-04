@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}注册 · 听声{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>注册新账号</h1>
+    <p class="sub">注册后为普通用户，可上传音频识别并获得提醒建议</p>
+    <form method="post">
+      <label class="field">用户名（3~20 位字母或数字）
+        <input name="username" required minlength="3" maxlength="20" placeholder="例如 lihua">
+      </label>
+      <label class="field">称呼
+        <input name="display_name" maxlength="20" placeholder="例如 李华">
+      </label>
+      <label class="field">密码（至少 6 位）
+        <input name="password" type="password" required minlength="6" autocomplete="new-password">
+      </label>
+      <label class="field">确认密码
+        <input name="confirm" type="password" required minlength="6" autocomplete="new-password">
+      </label>
+      <button class="btn btn-primary" style="width:100%">注册</button>
+    </form>
+    <div class="auth-tip">已有账号？<a href="{{ url_for('auth.login') }}">返回登录</a></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}数据看板 · 听声{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>运营数据看板</h1>
+  <p>汇总全站识别情况，用于判断系统使用热度与高频声音类型。</p>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="stat"><div class="k">注册用户</div><div class="v brand">{{ stat.users }}</div></div>
+  <div class="stat"><div class="k">累计识别</div><div class="v">{{ stat.records }}</div></div>
+  <div class="stat"><div class="k">今日识别</div><div class="v">{{ stat.today }}</div></div>
+  <div class="stat"><div class="k">紧急提醒</div><div class="v">{{ stat.urgent }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>各类声音识别次数</h2>
+    {% if distribution %}
+      {% for d in distribution %}
+        <div class="candidate">
+          <span class="name">{{ d.cn }}</span>
+          <span class="bar"><i style="width:{{ d.percent }}%"></i></span>
+          <span class="val">{{ d.count }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">还没有识别数据</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>最近识别</h2>
+    {% if recent %}
+      {% for r in recent %}
+        <div class="record">
+          <span class="tag">{{ r['display_name'] }}</span>
+          <span class="meta">{{ r['predicted_label'] }}</span>
+          <span class="meta">{{ (r['confidence'] * 100) | round(1) }}%</span>
+          <span class="spacer"></span>
+          <span class="meta">{{ r['created_at'] }}</span>
+        </div>
+      {% endfor %}
+      <div style="margin-top:14px"><a href="{{ url_for('admin.logs') }}">查看完整日志 →</a></div>
+    {% else %}
+      <div class="empty">还没有识别数据</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}用户管理 · 听声{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>用户管理</h1>
+  <p>管理员可新建账号、调整角色以及停用/启用账号；不能操作自己的账号。</p>
+</div>
+
+<div class="card">
+  <h2>新建账号</h2>
+  <form method="post" class="filters">
+    <label class="field">用户名<input name="username" required minlength="3" maxlength="20" placeholder="字母或数字"></label>
+    <label class="field">称呼<input name="display_name" maxlength="20" placeholder="显示名称"></label>
+    <label class="field">初始密码<input name="password" type="password" required minlength="6"></label>
+    <label class="field">角色
+      <select name="role">
+        <option value="user">普通用户</option>
+        <option value="admin">管理员</option>
+      </select>
+    </label>
+    <button class="btn btn-primary">创建</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>账号列表（{{ users | length }}）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+      <tr><th>ID</th><th>用户名</th><th>称呼</th><th>角色</th><th>状态</th><th>识别次数</th><th>注册时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u['id'] }}</td>
+          <td><strong>{{ u['username'] }}</strong></td>
+          <td>{{ u['display_name'] }}</td>
+          <td>
+            {% if u['role'] == 'admin' %}<span class="badge danger">管理员</span>
+            {% else %}<span class="badge muted">普通用户</span>{% endif %}
+          </td>
+          <td>
+            {% if u['is_active'] %}<span class="badge brand">正常</span>
+            {% else %}<span class="badge warn">已停用</span>{% endif %}
+          </td>
+          <td>{{ u['rec_count'] }}</td>
+          <td>{{ u['created_at'] }}</td>
+          <td>
+            {% if u['id'] == g.user['id'] %}
+              <span class="badge muted">当前登录账号</span>
+            {% else %}
+              <form method="post" action="{{ url_for('admin.toggle_user', uid=u['id']) }}" style="display:inline">
+                <button class="btn btn-ghost btn-sm">{{ '停用' if u['is_active'] else '启用' }}</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.change_role', uid=u['id']) }}" style="display:inline">
+                <input type="hidden" name="role" value="{{ 'user' if u['role'] == 'admin' else 'admin' }}">
+                <button class="btn btn-ghost btn-sm">{{ '降为普通' if u['role'] == 'admin' else '设为管理员' }}</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.delete_user', uid=u['id']) }}" style="display:inline"
+                    onsubmit="return confirm('删除后该用户的识别记录也会一起清除，确定吗？');">
+                <button class="btn btn-danger btn-sm">删除</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

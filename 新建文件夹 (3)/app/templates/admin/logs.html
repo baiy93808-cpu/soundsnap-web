@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}识别日志 · 听声{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>识别日志</h1>
+  <p>查看全站识别记录，可按类别与用户名筛选，最多显示最近 300 条。</p>
+</div>
+
+<div class="card">
+  <form class="filters" method="get">
+    <label class="field" style="min-width:200px">声音类别
+      <select name="label">
+        <option value="">全部类别</option>
+        {% for key, meta in labels.items() %}
+          <option value="{{ key }}" {{ 'selected' if label == key }}>{{ meta.cn }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field" style="min-width:200px">用户名
+      <input name="username" value="{{ username }}" placeholder="模糊匹配，如 demo">
+    </label>
+    <button class="btn btn-primary btn-sm">筛选</button>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.logs') }}">重置</a>
+  </form>
+
+  {% if records %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+      <tr><th>ID</th><th>时间</th><th>用户</th><th>文件</th><th>识别结果</th><th>置信度</th><th>紧急</th><th>用户反馈</th></tr>
+      </thead>
+      <tbody>
+      {% for r in records %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td>{{ r['created_at'] }}</td>
+          <td>{{ r['display_name'] }}（{{ r['username'] }}）</td>
+          <td>{{ r['filename'] }}</td>
+          <td><strong>{{ r.label_cn }}</strong></td>
+          <td>{{ (r['confidence'] * 100) | round(1) }}%</td>
+          <td>{% if r['urgent'] %}<span class="badge danger">是</span>{% else %}<span class="badge muted">否</span>{% endif %}</td>
+          <td>
+            {% if r['feedback'] == 1 %}<span class="badge brand">正确</span>
+            {% elif r['feedback'] == 0 %}<span class="badge warn">有误</span>
+            {% else %}<span class="badge muted">未反馈</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty">没有符合条件的记录</div>
+  {% endif %}
+</div>
+{% endblock %}

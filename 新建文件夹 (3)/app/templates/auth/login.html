@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}登录 · 听声{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>登录听声</h1>
+    <p class="sub">登录后即可识别身边的声音，并把结果记录在案</p>
+    <form method="post">
+      <label class="field">用户名
+        <input name="username" required autocomplete="username" placeholder="例如 demo">
+      </label>
+      <label class="field">密码
+        <input name="password" type="password" required autocomplete="current-password" placeholder="请输入密码">
+      </label>
+      <button class="btn btn-primary" style="width:100%">登录</button>
+    </form>
+    <div class="auth-tip">
+      还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a><br>
+      演示账号：普通用户 demo / 123456，管理员 admin / admin123
+    </div>
+  </div>
+</div>
+{% endblock %}
