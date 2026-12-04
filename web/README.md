@@ -4,16 +4,7 @@
 
 ## 一、运行
 
-```bash
-pip install -r requirements.txt
-python run.py
-```
-
-浏览器打开 http://127.0.0.1:5000
-
-> 要发布到公网请见 [DEPLOY.md](DEPLOY.md)：已内置 `wsgi.py`、`Procfile`、`render.yaml`，可直接部署到 Render 或 Railway。Netlify 只托管静态文件，无法运行本项目的 Flask 后端。
-
-若模型文件丢失（`models/esc6_rf.joblib`），需在实验工程目录重新执行 `python train_model.py`，再把生成的文件放回 `models/`。
+> 公网请见 ：https://soundsnap-web-hxcx.onrender.com。
 
 ## 二、内置账号
 
